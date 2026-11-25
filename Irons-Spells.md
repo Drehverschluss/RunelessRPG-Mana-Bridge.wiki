@@ -1,0 +1,56 @@
+# Iron's Spells 'n Spellbooks
+
+What the bridge changes for each part of Iron's Spells 'n Spellbooks (tested with `1.21.1-3.16.4`). "Follows" means RunelessRPG leads the pool, "leads" means `manaSystem = "irons_spellbooks"` (see [[Modes]]). Only real players are affected; Iron's mobs and bosses keep their own mana in both modes.
+
+| Part | Iron's follows (default) | Iron's leads |
+|---|---|---|
+| **Mana pool** | Iron's reads and writes the shared pool in Iron's units (RunelessRPG mana ÷ 0.2) | Iron's own mana is the pool |
+| **Spell costs** | Iron's cost × Mana Cost × factor, paid from the shared pool (Fireball 60 → 12 RunelessRPG mana) | Iron's cost × Mana Cost, paid from Iron's mana (Fireball 60) |
+| **Mana Cost** | `runelessrpg:mana_cost` with its lower limit and Spell Infinity applies (`applyManaCost`) | Same |
+| **Not enough mana** | The spell is not cast, Iron's message in the action bar, RunelessRPG's bar flashes red | Same |
+| **Debt** | Iron's spells follow the debt rules of Spell Engine spells (`foreignSpellsUseDebt`): with `FULL_COST` and without Borrowed Power they need the full cost, with `DEBT`, `DEBT_LIMIT` or Borrowed Power they may go below 0 | Same, through RunelessRPG's debt account |
+| **Channeled spells** (Electrocute, Ray of Frost …) | Pay the full cost every half second, as in Iron's. The channel goes on while the pool could pay two more ticks (Iron's own look-ahead) and ends otherwise | Same |
+| **Mana potion** (`irons_spellbooks:instant_mana`) | Adds 25 × level + 5 % × level of the shared max (in Iron's units) to the pool | Iron's own |
+| **Gluttony** | Food adds to the shared pool | Iron's own |
+| **`/mana` command** | `get`, `set` and `add` show and change the shared pool in Iron's units | Iron's own |
+| **Regeneration** | Iron's own is off (`disableOwnRegen`); RunelessRPG regenerates the pool | Iron's own: 2 % of the max mana per second |
+| **Respawn** | Iron's rule (`manaSpawnPercent`) is skipped (`ignoreOwnRespawnRule`); RunelessRPG fills the pool | Iron's `manaSpawnPercent` (default 0 = empty) |
+| **Login, dimension change** | Nothing changes, the pool is RunelessRPG's | Iron's own |
+| **Gear** | Every bonus on `irons_spellbooks:max_mana` and `irons_spellbooks:mana_regen` counts for the pool (see below) | Iron's own; RunelessRPG's gear counts on top |
+| **Scrolls** | Free, as in Iron's (scrolls never cost mana) | Same |
+| **Spell weapons** (Iron's swords) | Cost mana only if Iron's `swordsConsumeMana` is on, as in Iron's | Same |
+| **Creative mode** | RunelessRPG decides: free with `creativeFreeCasting = true` (default) | Same |
+| **Recasts** (spells with several casts) | Only the first cast costs mana, as in Iron's | Same |
+| **Spell Mana Leech** | Direct hits of Iron's spells give mana (see [Spell Mana Leech](Spell-Mana-Leech)) | Same |
+| **Displays** | Costs and max mana in the display unit (see [[Display]]) | Same |
+| **Iron's mobs** | Unchanged | Unchanged |
+
+## Which gear counts
+
+While Iron's follows, every modifier on Iron's two mana attributes counts, wherever it comes from:
+
+| Source | Attribute and value in Iron's 3.16.4 | Counts for the pool as (factor 0.2) |
+|---|---|---|
+| School robes (Pyromancer, Cryomancer …), Netherite Battlemage | `max_mana` +125 per piece | +25 max mana |
+| Wandering Magician armor / Pumpkin armor | `max_mana` +25 / +75 per piece | +5 / +15 |
+| Tarnished Crown, Paladin and Infernal Sorcerer armor, Boots of Speed | `max_mana` +150 | +30 |
+| Mana Ring / Silver Ring (Curios) | `max_mana` +100 / +25 | +20 / +5 |
+| Spell books in the Curios spellbook slot | `max_mana` +50 (Gold) up to +200 | +10 up to +40 |
+| Mana upgrade orb | `max_mana` +50 per orb | +10 |
+| Staves | `mana_regen` +25 % | regeneration × 1.25 |
+| Amethyst Resonance Charm (Curios) | `mana_regen` +15 % | regeneration × 1.15 |
+| Effects, `/attribute … modifier add` | any | converted the same way |
+
+Flat values are converted with the factor, percent values stay percent. Taking a piece off lowers the max at once; RunelessRPG then limits the mana to the new max, as with any other gear.
+
+While Iron's leads, the same gear works directly on Iron's mana, and RunelessRPG's gear counts on top (+25 RunelessRPG max mana → +125 Iron's max mana).
+
+## Mana potion example
+
+Iron's Mana potion level I adds 25 + 5 % of the max mana, in Iron's mana. With RunelessRPG leading and a shared max of 20 RunelessRPG mana (= 100 Iron's mana), a player at 5 RunelessRPG mana gets 25 + 5 = 30 Iron's mana = 6 RunelessRPG mana and ends at 11. If the player is in debt, the potion pays the debt first.
+
+## Other bridges and updates of Iron's
+
+If another bridge connects Iron's mana itself (Ars 'n Spells with its mana unification on, Ars Mana Bridge, Mana Transform, Unified Mana with its Iron's integration on), the Iron's adapter turns off and Iron's keeps its own mana. See [Other mana bridges](Other-Mana-Bridges).
+
+At every start a self test checks that every hook found its place in Iron's. If an update of Iron's changes these places, only the Iron's adapter turns off, with one warning in the log, and Iron's works as without the bridge. `/runelessrpg_bridge status` then shows "off (self test failed: …)".
