@@ -1,1 +1,1 @@
-RunelessRPG Mana Bridge for NeoForge 1.21.1 · CurseForge: coming soon · [Source](https://github.com/Drehverschluss/RunelessRPG-Mana-Bridge) · [Report a bug](https://github.com/Drehverschluss/RunelessRPG-Mana-Bridge/issues)
+RunelessRPG Mana Bridge for NeoForge 1.21.1 · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/runelessrpg-mana-bridge) · [Source](https://github.com/Drehverschluss/RunelessRPG-Mana-Bridge) · [Report a bug](https://github.com/Drehverschluss/RunelessRPG-Mana-Bridge/issues)
