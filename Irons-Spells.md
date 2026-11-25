@@ -51,6 +51,6 @@ Iron's Mana potion level I adds 25 + 5 % of the max mana, in Iron's mana. With R
 
 ## Other bridges and updates of Iron's
 
-If another bridge connects Iron's mana itself (Ars Mana Bridge, Mana Transform, Unified Mana with its Iron's integration on, Ars 'n Spells with its mana unification on), the Iron's adapter turns off and Iron's keeps its own mana. The exception is the chain with Ars 'n Spells on `iss_primary`: then the Iron's adapter stays on and Ars 'n Spells keeps Ars ↔ Iron's. See [Other mana bridges](Other-Mana-Bridges).
+If another bridge connects Iron's mana itself (Ars Mana Bridge, Mana Transform, Mana Unifier, Unified Mana with its Iron's integration on, Ars 'n Spells with its mana unification on), the Iron's adapter turns off and Iron's keeps its own mana. The exception is the chain with Ars 'n Spells on `iss_primary`: then the Iron's adapter stays on and Ars 'n Spells keeps Ars ↔ Iron's. See [Other mana bridges](Other-Mana-Bridges).
 
 At every start a self test checks that every hook found its place in Iron's. If an update of Iron's changes these places, only the Iron's adapter turns off, with one warning in the log, and Iron's works as without the bridge. `/runelessrpg_bridge status` then shows "off (self test failed: …)".

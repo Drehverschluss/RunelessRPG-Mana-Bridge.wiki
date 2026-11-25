@@ -105,6 +105,6 @@ So with many Ars addons, or if Ars is the main magic of your pack, let Ars lead.
 
 ## Other bridges and updates of Ars
 
-If another bridge connects Ars' mana itself (Ars Mana Bridge, Unified Mana with its Ars integration on, Ars 'n Spells with its mana unification on), the Ars adapter turns off and Ars keeps its own mana, except in the chain with Ars 'n Spells on `ars_primary`. See [Other mana bridges](Other-Mana-Bridges).
+If another bridge connects Ars' mana itself (Ars Mana Bridge, Mana Unifier, Unified Mana with its Ars integration on, Ars 'n Spells with its mana unification on), the Ars adapter turns off and Ars keeps its own mana, except in the chain with Ars 'n Spells on `ars_primary`. See [Other mana bridges](Other-Mana-Bridges).
 
 At every start a self test checks that every hook found its place in Ars (5 mixins on the server, 9 on the client). If an update of Ars changes these places, only the Ars adapter turns off, with one warning in the log, and Ars works as without the bridge. `/runelessrpg_bridge status` then shows "off (self test failed: …)".

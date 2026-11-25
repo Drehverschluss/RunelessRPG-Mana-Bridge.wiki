@@ -16,7 +16,7 @@ Iron's and Ars are both optional: the bridge connects whichever of the two is in
 - **Same rules for all spells**: Iron's and Ars spells follow `runelessrpg:mana_cost` and the debt rules of Spell Engine spells, in every mode. See [Iron's Spells](Irons-Spells) and [Ars Nouveau](Ars-Nouveau).
 - **Your bar, your unit**: every player picks the mana bar and the unit of all numbers; Iron's tooltips, spell wheel and Inscription Table, Ars' gear tooltips, Rings of Discount and spell book cost bar are converted. See [[Display]].
 - **Spell Mana Leech** works on direct hits of Iron's and Ars spells. See [Spell Mana Leech](Spell-Mana-Leech).
-- **Other bridges**: a chain with Ars 'n Spells; Ars Mana Bridge, Mana Transform and Unified Mana are detected, so two bridges never pull at the same pool. See [Other mana bridges](Other-Mana-Bridges).
+- **Other bridges**: a chain with Ars 'n Spells; Ars Mana Bridge, Mana Transform, Mana Unifier and Unified Mana are detected, so two bridges never pull at the same pool. See [Other mana bridges](Other-Mana-Bridges).
 - **Status command** for bug reports: `/runelessrpg_bridge status`. See [Commands and bug reports](Commands-and-Bug-Reports).
 
 ## Quick start
