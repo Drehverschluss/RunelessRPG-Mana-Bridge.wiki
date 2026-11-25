@@ -1,16 +1,18 @@
 # Spell Mana Leech
 
-RunelessRPG's attribute `runelessrpg:spell_mana_leech` gives mana back for the damage of direct spell hits. With the bridge it also works on **Iron's spells**, in both modes, with all of RunelessRPG's rules:
+RunelessRPG's attribute `runelessrpg:spell_mana_leech` gives mana back for the damage of direct spell hits. With the bridge it also works on **Iron's spells** and **Ars spells**, in every mode, with all of RunelessRPG's rules:
 
 - Only hits of spells **you cast yourself**. Channeled ticks count.
-- Further targets in the same tick give less (25 %), with **the same counter** as Spell Engine spells.
+- Further targets in the same tick give less (25 %), with **one counter for all mods**: a Spell Engine, an Iron's and an Ars hit in the same tick count as first, second and third target.
 - No mana from overkill: the damage counts up to the target's health and absorption.
 - Healing gives nothing. Targets in `#runelessrpg:no_mana_leech` (armor stands by default) give nothing.
-- The mana goes into the leading pool in RunelessRPG mana, so it is converted while Iron's leads.
+- The mana goes into the leading pool in RunelessRPG mana, so it is converted while Iron's or Ars leads.
 
-The switch is `irons_spellbooks.spellManaLeech` (default `true`). Details of the attribute: [RunelessRPG wiki → Overcharge and leech](https://github.com/Drehverschluss/RunelessRPG/wiki/Overcharge-and-Leech).
+The switches are `irons_spellbooks.spellManaLeech` and `ars_nouveau.spellManaLeech` (default `true`). Details of the attribute: [RunelessRPG wiki → Overcharge and leech](https://github.com/Drehverschluss/RunelessRPG/wiki/Overcharge-and-Leech).
 
-## Which hits count
+In my tests an Iron's Shockwave and an Ars spell that hit in the same tick gave 100 % and 25 % (shared counter), and the same with a Spell Engine Frost Nova and an Ars spell.
+
+## Which hits of Iron's spells count
 
 A hit counts if its damage source is an Iron's spell (`SpellDamageSource`), its owner is you, and the **direct entity** is
 
@@ -53,3 +55,35 @@ Example: Firebolt should not give mana. Add a file `data/runelessrpg_bridge/tags
 ```
 
 `irons_spellbooks:firebolt` is the entity type of the Firebolt projectile. After `/reload` Firebolt hits give no mana. To let an entity of an addon count, add its entity type to `spell_leech/direct.json` the same way.
+
+## Which hits of Ars spells count
+
+Ars spells deal their damage through Ars' spell damage event. A hit counts if you cast the spell yourself (the caster is you as a player, not a rune, a turret or a familiar) and no **zone glyph** comes before the damaging glyph. The zone glyphs are the option `ars_nouveau.leechZoneGlyphs`, by default `ars_nouveau:glyph_linger`, `ars_nouveau:glyph_wall` and `ars_nouveau:glyph_orbit`: after them the spell stays for a while and hits again and again. The bridge checks the glyphs of every part of the spell, also the part that Linger, Wall and Orbit start on their own.
+
+Measured in my tests (Harm on Husks, `spell_mana_leech` 0.5):
+
+| Spell | Counts | Why |
+|---|---|---|
+| Projectile + Harm | yes | one hit when the projectile lands |
+| Touch + Harm | yes | one hit when you cast it |
+| Self + Harm | – | it only hits yourself, RunelessRPG does not count hits on yourself |
+| Underfoot + Burst + Harm, Projectile + Burst + Harm | yes, further targets 25 % | one area in one moment, like Frost Nova of Spell Engine |
+| Projectile + Delay + Harm | yes | the same spell, only later |
+| Projectile + Linger + Harm | no | Linger is a zone glyph |
+| Touch + Wall + Harm | no | Wall is a zone glyph |
+| Self + Orbit + Harm | no | Orbit is a zone glyph (the projectiles circle and hit on their own) |
+| Runes (also "sensitive" runes) | no | the rune casts the spell, not you |
+| Turrets | no | the turret casts the spell with a fake player |
+| Summons, effects (Wither, fire, poison) | no | no direct spell hit |
+| Overkill on a target with 1 health | only up to the health | as with Spell Engine spells |
+
+Example: Burst should not give mana either. Set in `config/runelessrpg_bridge-server.toml`:
+
+```toml
+[ars_nouveau]
+leechZoneGlyphs = ["ars_nouveau:glyph_linger", "ars_nouveau:glyph_wall", "ars_nouveau:glyph_orbit", "ars_nouveau:glyph_burst"]
+```
+
+The change works at once. Glyphs of Ars addons can be added with their IDs the same way. `ars_nouveau.spellManaLeech = false` turns Spell Mana Leech off for all Ars spells.
+
+In a chain with Ars 'n Spells one adapter is off, and spells of that mod give no Spell Mana Leech through the bridge: Ars spells on `iss_primary`, Iron's spells on `ars_primary` (see [Other mana bridges](Other-Mana-Bridges)).
