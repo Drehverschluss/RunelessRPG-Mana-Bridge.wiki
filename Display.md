@@ -1,8 +1,8 @@
 # Display
 
-Every player chooses which mana bar they see and in which unit all mana numbers are shown. These are client options in `config/runelessrpg_bridge-client.toml` (also in game: mod list → RunelessRPG Mana Bridge → Config → Client settings → Display). Every change works at once. The display never changes the pool, the costs or the bridge.
+Every player chooses which mana bar they see and in which unit all mana numbers are shown. These are client options in `config/runelessrpg_bridge-client.toml` (also in game: mod list → RunelessRPG Mana Bridge → Config → Client settings → Display; since 0.2.0 `manaDisplay` and `displayUnit` are buttons there, with a tooltip for every value). Every change works at once. The display never changes the pool, the costs or the bridge.
 
-![Client options](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG-Mana-Bridge/main/docs/images/0.1.0/07-config-screen.png)
+![Client options with the displayUnit button and its tooltip](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG-Mana-Bridge/main/docs/images/0.2.0/07-config-screen.png)
 
 ## Which bar: `manaDisplay`
 
@@ -40,9 +40,9 @@ Ars' bar shows no number; Ars draws numbers only with its own debug command `/ar
 
 | Value | Unit of every mana number |
 |---|---|
-| `AUTO` (default) | The unit of the leading mod. If exactly one bar of a mod that does not lead is shown (for example Iron's or Ars' bar while RunelessRPG leads), that mod's unit, so the bar and the tooltips match |
-| `LEADER` | Always the unit of the leading mod |
-| `RUNELESS` | Always RunelessRPG mana |
+| `AUTO` (default, "Automatic" in the config screen) | The unit of the leading mod. If exactly one bar of a mod that does not lead is shown (for example Iron's or Ars' bar while RunelessRPG leads), that mod's unit, so the bar and the tooltips match |
+| `LEADER` ("Leading mod") | Always the unit of the leading mod |
+| `RUNELESS` ("RunelessRPG mana") | Always RunelessRPG mana |
 
 The unit applies to **every** mana number you see:
 
@@ -56,10 +56,10 @@ The unit applies to **every** mana number you see:
 | Iron's spell wheel | "2 Mana" |
 | Iron's Inscription Table | the mana cost of the selected spell |
 | Ars' Rings of Discount | "Reduce the cost of all spells by 2." (10 Ars mana in RunelessRPG units) |
-| Ars' spell book | the cost bar of the spell, with Mana Cost included (see below) |
+| Ars' spell book | the cost bar of the spell, with Mana Cost included (see below); without Mana Cost and surcharge while Ars 'n Spells pays Ars spells itself |
 | Max mana and regeneration on gear | flat values of `irons_spellbooks:max_mana`, of Ars' max mana and mana regeneration (Mana Boost, Mana Regen, armor tiers, curios, potion) and of RunelessRPG's `max_mana` / `mana_regen`; mods that use the attribute's own text show them too |
 
-Percent values (+25 % mana regeneration, +10 % max mana) stay as they are.
+Percent values (+25 % mana regeneration, +10 % max mana) stay as they are. Since 0.2.0 every converted cost includes the overcharge surcharge, and Iron's spell tooltips and Ars casting items show an overcharge line (see [[Overcharge]]).
 
 ![The same gear in RunelessRPG and Iron's units](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG-Mana-Bridge/main/docs/images/0.1.0/03-gear-in-both-units.png)
 

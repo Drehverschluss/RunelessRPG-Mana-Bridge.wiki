@@ -1,5 +1,29 @@
 # FAQ
 
+## I was asked which mana system should lead. What should I pick?
+
+**(since 0.2.0)** The bridge asks the owner of a singleplayer world or an operator once at login, while Iron's or Ars is installed. Pick the mod that is the main magic of your world: RunelessRPG for Spell Engine and the RPG Series (small pool, fixed regeneration), Iron's or Ars if you mostly cast their spells or use many of their addons. Each button shows the base max mana and regeneration it brings. The gear and the Ars progress of all mods count either way, and you can change it later without losing mana. See [Modes → Which mode fits my pack?](Modes#which-mode-fits-my-pack).
+
+## How do I stop the question?
+
+Answer it once: every button, also keeping the current value, turns `askForManaSystem` off. "Decide later" or Esc asks again at the next login. Packs set `askForManaSystem = false` in the `runelessrpg_bridge-server.toml` they ship, then nobody is asked. On a client without the bridge the question is a chat line; doing nothing means "later".
+
+## Why is the server settings button in the config screen grey?
+
+NeoForge lets the config screen edit server options only in a singleplayer world that is not open to LAN. In the main menu they are not loaded yet; on a server or with LAN open they are greyed out. Use `/runelessrpg_bridge manaSystem <id>` for the leading pool (operators, see [Commands and bug reports](Commands-and-Bug-Reports#runelessrpg_bridge-manasystem)) or edit the file on the server.
+
+## Why does my Iron's scroll get no overcharge bonus?
+
+Scrolls cost no mana, and overcharge only works on spells you pay for, as with Spell Engine spells: no surcharge, no bonus. The same goes for Ars turrets, runes from Runic Chalk and spells that Ars 'n Spells pays. See [[Overcharge]].
+
+## Why do my Ars spells cost no overcharge surcharge with Ars 'n Spells?
+
+Ars 'n Spells pays Ars spells itself in every mode of its mana unification, also on `separate`. These payments skip overcharge, `runelessrpg:mana_cost` and the debt rules of the bridge, so they also get no overcharge bonus. Set `enable_mana_unification = false` in `ars_n_spells-server.toml` if every function of the bridge should work for Ars spells. See [Other mana bridges](Other-Mana-Bridges#the-chain-with-ars-n-spells).
+
+## Does my summon keep its overcharge bonus when I switch weapons?
+
+Yes. Summons, zones and runes keep the overcharge they were made with, for their whole lifetime, also after the chunk is saved and loaded (RunelessRPG's `overchargeAffectsSummons`, default on). Taking off the gear or switching weapons afterwards changes nothing; the next summon takes the new value. See [Overcharge → Summons, zones and runes](Overcharge#summons-zones-and-runes-keep-their-bonus).
+
 ## Which mode should I use with Iron's or Ars addons?
 
 Let the mod lead whose addons you use most: `manaSystem = "irons_spellbooks"` or `"ars_nouveau"`. Then that mod's own mana is the pool, and addons that read its mana or its max mana see the real numbers. While another mod leads, addon spells still pay from the shared pool, but an addon that reads the max mana attribute gets the mod's own value without the gear of the other mods. Details: [Modes → Iron's addons](Modes#irons-addons-in-both-directions) and [Ars Nouveau → Addons](Ars-Nouveau#addons-of-ars).
@@ -10,7 +34,7 @@ Iron's leads in your pack, and Iron's own rule decides the mana after a respawn:
 
 ## Why is my Ars mana smaller after a relog or respawn?
 
-Ars leads in your pack, and Ars computes the max mana at login and respawn before your gear counts again. In its next regeneration step it cuts the mana down to that max, so mana above the max without gear is lost (with Mana Boost III a full 175 becomes 100). This is Ars' own behavior; it happens without the bridge too. While RunelessRPG or Iron's leads, it does not happen to the shared pool.
+Ars leads in your pack, and Ars computes the max mana at login and respawn before your gear counts again. If its first regeneration step comes before that, Ars cuts the mana down to that max, so mana above the max without gear is lost (with Mana Boost III a full 175 can become 100). Whether it happens depends on the tick in which you log in or respawn, so it does not happen every time. This is Ars' own behavior; it happens without the bridge too. While RunelessRPG or Iron's leads, it does not happen to the shared pool.
 
 ## Why does Ars' bar show no number?
 
@@ -26,7 +50,7 @@ Ars leads in your pack. Ars takes the familiar's 15 % off its max and rounds dow
 
 ## Why do Ars spells ignore Mana Cost with Ars 'n Spells?
 
-Ars 'n Spells runs in a chain with the bridge (its modes `iss_primary` or `ars_primary`), and in a chain Ars 'n Spells pays the spells of the mods it connects itself: Ars spells on `iss_primary`, Iron's and Ars spells on `ars_primary`. These payments skip `runelessrpg:mana_cost` and the debt rules. Set Ars 'n Spells to `separate` if every function of the bridge should work. See [Other mana bridges](Other-Mana-Bridges#the-chain-with-ars-n-spells).
+Ars 'n Spells pays the spells of the mods it connects itself: Ars spells in every mode of its mana unification (`iss_primary`, `ars_primary` and also `separate`), Iron's spells on `ars_primary`. These payments skip `runelessrpg:mana_cost`, the debt rules and the overcharge of the bridge. Set `enable_mana_unification = false` in `ars_n_spells-server.toml` if every function of the bridge should work for Iron's and Ars spells; `separate` is not enough. See [Other mana bridges](Other-Mana-Bridges#the-chain-with-ars-n-spells).
 
 ## Why are there two "Max Mana" lines in a tooltip?
 
@@ -58,7 +82,7 @@ Yes, it should be on the server and on every client. A client without it can joi
 
 ## Can I switch the mode on an existing world?
 
-Yes, in every direction. Best while the server runs: then every online player keeps their mana and debt. See [Modes → Switching modes](Modes#switching-modes).
+Yes, in every direction. Best while the server runs, for example with `/runelessrpg_bridge manaSystem <id>` (since 0.2.0): then every online player keeps their mana and debt. See [Modes → Switching modes](Modes#switching-modes).
 
 ## How do I report a bug?
 

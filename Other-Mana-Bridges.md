@@ -32,22 +32,30 @@ Ars 'n Spells connects Ars and Iron's itself and has many other functions (Ars s
 | `iss_primary` (its default: Iron's is its one pool, Ars reads it) | on | off | `runelessrpg` or `irons_spellbooks` |
 | `ars_primary` (Ars is its one pool, Iron's reads it) | off | on | `runelessrpg` or `ars_nouveau` |
 | `hybrid` | off | off | `runelessrpg` |
-| `separate`, `disabled`, or the unification off | on | on | all three |
+| `separate`, `disabled`, or the unification off | on | on | all three (on `separate` Ars 'n Spells still pays Ars spells, see below) |
 
 In a chain only one adapter runs: it connects its mod with the leading pool, and Ars 'n Spells connects that mod with the other one. In my tests every spell paid exactly once and right in both chains (Ars projectile + Harm 5, Iron's Fireball 12, RPG Series Fireball 4 RunelessRPG mana), nothing was converted twice, the max mana with gear of both mods was right and a relog kept the mana. If `manaSystem` names the mod whose adapter is off in the chain, RunelessRPG leads with a warning ("in the chain with Ars 'n' Spells only the … adapter runs").
 
-**Limits of a chain:** Ars 'n Spells pays the spells of the mods it connects itself, so these spells skip `runelessrpg:mana_cost` and the debt rules. Spell Mana Leech only goes through the bridge for the mod whose adapter runs; spells of the mod whose adapter is off give none:
+**What Ars 'n Spells pays itself.** Ars 'n Spells pays the spells of the mods it connects itself. The mana still comes from the shared pool, but these payments skip `runelessrpg:mana_cost`, the debt rules of the bridge and, since 0.2.0, [[Overcharge]]. Ars 'n Spells pays Ars spells in **every** mode of its mana unification, also on `separate`. Spell Mana Leech counts the hit, not the payment, so it goes through the bridge for every mod whose adapter runs:
 
-| Chain | Paid by Ars 'n Spells (without Mana Cost and debt) | No Spell Mana Leech through the bridge |
+| `mana_unification_mode` | Paid by Ars 'n Spells (no Mana Cost, debt rules or overcharge of the bridge) | No Spell Mana Leech through the bridge |
 |---|---|---|
 | `iss_primary` | Ars spells | Ars spells |
 | `ars_primary` | Iron's spells and Ars spells | Iron's spells |
+| `separate` | Ars spells | – |
+| `enable_mana_unification = false` (or `disabled`) | – | – |
 
-Measured in my tests (one Husk, `spell_mana_leech` 0.5, Ars touch + Harm and Iron's Shockwave): on `ars_primary` Ars spells gave Spell Mana Leech and Iron's spells did not, with RunelessRPG and with Ars leading; on `iss_primary` it was the other way round; on `separate` both gave it.
+Measured in my tests (one Husk, `spell_mana_leech` 0.5, Ars touch + Harm and Iron's Shockwave): on `ars_primary` Ars spells gave Spell Mana Leech and Iron's spells did not, with RunelessRPG and with Ars leading; on `iss_primary` it was the other way round; on `separate` both gave it. With overcharge 0.2 an Iron's Firebolt cost 2.4 instead of 2 RunelessRPG mana on `iss_primary` and `separate` and 2 on `ars_primary`, and an Ars projectile with Harm cost 5 in all three modes, because Ars 'n Spells paid it.
 
-Further limits: on `ars_primary` Iron's own regeneration keeps running (the Iron's adapter is off, and Ars 'n Spells does not stop it), so the pool regenerates 2 % of Iron's max mana per second on top of the leading mod's regeneration (0.4 RunelessRPG mana per second with the base values). In my tests this also made Ars 'n Spells cancel some Iron's casts, because the mana changed while it took the payment; casting again worked. On `iss_primary` the reserve of Ars familiars does not count, and Ars' own bar takes its max from Iron's attribute, so with RunelessRPG's own max mana bonuses it can look overfilled while RunelessRPG leads. In the chain the full pool and the costs are still right; only these displays and functions are missing.
+Up to 0.1.0 this wiki was wrong about `separate`: Ars spells there skip Mana Cost and the debt rules of the bridge since 0.1.0, as described above.
 
-**Recommendation:** if every function of the bridge should work for both mods (Mana Cost, debt, Spell Mana Leech, familiars), set Ars 'n Spells to `separate`. Then both adapters run, Ars 'n Spells keeps all its other functions, and its cross functions (for example an Iron's spell as an Ars glyph) pay right from the shared pool, as my tests showed.
+**Fixed in 0.2.0:** on `ars_primary` Iron's own regeneration flowed into the pool through Ars 'n Spells (the Iron's adapter is off there), and Ars 'n Spells sometimes cancelled Iron's casts (`RESOURCE_CHANGED`, caused by a rounding difference of the bridge). Both are gone: `disableOwnRegen` now also covers this chain, and in my tests 0 of 20 Iron's casts were cancelled, against 6 of 10 before.
+
+Further limits: on `iss_primary` the reserve of Ars familiars does not count, and Ars' own bar takes its max from Iron's attribute, so with RunelessRPG's own max mana bonuses it can look overfilled while RunelessRPG leads. In the chain the full pool and the costs are still right; only these functions and displays are missing.
+
+**Displays:** While Ars 'n Spells pays a spell itself, the bridge shows what Ars 'n Spells really takes: the cost bar of the Ars spell book and the other converted Ars costs come without Mana Cost and the surcharge of the bridge, and there is no overcharge line. The server tells the clients within a second when the mode of Ars 'n Spells changes, also with `/ans mode set`.
+
+**Recommendation:** if every function of the bridge should work for Iron's and Ars spells (Mana Cost, debt rules, overcharge, Spell Mana Leech, familiars), set `enable_mana_unification = false` in `ars_n_spells-server.toml`. Then both adapters run without a chain, the bridge connects Iron's and Ars with the leading pool itself, and Ars 'n Spells keeps its other functions (Ars spells in Iron's spell books and the other way round, rituals, affinities). `separate` is not enough, because Ars 'n Spells still pays Ars spells there. In my tests with the unification off every spell paid as without Ars 'n Spells (Ars −5, Iron's −2, RPG Series −4 RunelessRPG mana); the cross functions of Ars 'n Spells were not tested in this setting.
 
 `chainWithArsNSpells = false` turns the chain off: then any active mana unification of Ars 'n Spells turns both adapters off.
 

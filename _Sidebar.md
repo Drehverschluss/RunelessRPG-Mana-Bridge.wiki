@@ -9,6 +9,7 @@
 - [Ars Nouveau](Ars-Nouveau)
 - [[Display]]
 - [Spell Mana Leech](Spell-Mana-Leech)
+- [[Overcharge]]
 
 **For pack makers**
 - [[Modes]]

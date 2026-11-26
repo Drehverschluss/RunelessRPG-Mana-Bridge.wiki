@@ -7,6 +7,7 @@ RunelessRPG's attribute `runelessrpg:spell_mana_leech` gives mana back for the d
 - No mana from overkill: the damage counts up to the target's health and absorption.
 - Healing gives nothing. Targets in `#runelessrpg:no_mana_leech` (armor stands by default) give nothing.
 - The mana goes into the leading pool in RunelessRPG mana, so it is converted while Iron's or Ars leads.
+- Since 0.2.0 the damage includes the [[Overcharge]] bonus: an Iron's Firebolt with 6 damage gave 3 mana at `spell_mana_leech` 0.5, and 3.3 with overcharge 0.2 (6.6 damage).
 
 The switches are `irons_spellbooks.spellManaLeech` and `ars_nouveau.spellManaLeech` (default `true`). Details of the attribute: [RunelessRPG wiki → Overcharge and leech](https://github.com/Drehverschluss/RunelessRPG/wiki/Overcharge-and-Leech).
 

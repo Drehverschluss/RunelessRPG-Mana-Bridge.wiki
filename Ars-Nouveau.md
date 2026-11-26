@@ -11,6 +11,7 @@ What the bridge changes for each part of Ars Nouveau (tested with `5.13.5`). "Fo
 | **Mana pool** | Ars reads and writes the shared pool in Ars units (RunelessRPG mana ÷ 0.2; while Iron's leads, 1 Ars mana = 1 Iron's mana) | Ars' own mana is the pool |
 | **Spell costs** | Ars' cost after its own discounts and cost events, × Mana Cost × factor, paid from the shared pool (projectile + Harm: 25 Ars mana → 5 RunelessRPG mana) | Ars' cost after its own discounts and cost events, × Mana Cost, paid from Ars' mana (25) |
 | **Mana Cost** | `runelessrpg:mana_cost` with its lower limit and Spell Infinity applies (`applyManaCost`): 0.8 → 20 Ars mana, 0.3 → the lower limit 0.5 → 12.5 | Same |
+| **Overcharge** (since 0.2.0) | `runelessrpg:overcharge` raises the cost after the lower limit and the damage and healing of Ars spells (`applyOvercharge`): projectile + Harm 25 → 30 Ars mana and × 1.1 damage at overcharge 0.2, see [[Overcharge]] | Same |
 | **Discounts** | Rings of Discount, the Caster Tome's half cost, the Enchanter's Mirror and Gauntlet and familiars that lower costs still count; they come first | Same |
 | **Not enough mana** | The spell is not cast, Ars' message "Not enough Mana.", RunelessRPG's bar flashes and Ars' bar flashes red | Same |
 | **Debt** | Ars spells follow the debt rules of Spell Engine spells (`foreignSpellsUseDebt`): with `FULL_COST` and without Borrowed Power they need the full cost, with `DEBT`, `DEBT_LIMIT` or Borrowed Power they may go below 0 | Same, through RunelessRPG's debt account; Ars' mana stays at 0 until the debt is paid, and Ars' own regeneration pays it back |
@@ -85,10 +86,14 @@ The flat regeneration goes onto Ars' regeneration attribute too, so Ars' regener
 While Ars leads, Ars' own rules apply, as they do without this bridge:
 
 - **Death**: Ars keeps the mana a player had at the moment of death. RunelessRPG clears the debt account on death, so whoever dies in debt starts at 0.
-- **Relog and respawn**: Ars computes the max before your gear counts again and cuts the mana down to that max. Mana above the max without gear is lost. Example: with Mana Boost III a full pool of 175 is 100 after a relog. I checked that Ars does the same without the bridge.
+- **Relog and respawn**: Ars computes the max before your gear counts again. If Ars' first regeneration step comes before that, it cuts the mana down to that max, and mana above the max without gear is lost. Whether that happens depends on the tick in which you log in or respawn: in my repeated tests a full pool of 175 with Mana Boost III was sometimes 100 after a relog and sometimes stayed. I checked that Ars does the same without the bridge.
 - **Dimension change**: nothing changes.
 
 While RunelessRPG or Iron's leads, these rules do not apply to the shared pool.
+
+## Overcharge
+
+**(since 0.2.0)** `runelessrpg:overcharge` works on Ars spells with the same rules as on Spell Engine spells: the cost goes up after the lower limit of Mana Cost (projectile + Harm 25 → 30 Ars mana at overcharge 0.2), and the damage and healing go up by overcharge × RunelessRPG's `overchargeDamageFactor` (× 1.1 with the default 0.5). The bridge marks the paid spell itself, so projectiles, Burst and Delay use the value at the hit; Linger, Wall, Orbit, runes laid with a paid spell and summons keep the value they were made with. Turrets, runes from Runic Chalk, familiars and spells that Ars 'n Spells pays get neither the surcharge nor the bonus. Every Ars casting item shows "Overcharge: +10% damage" for its selected spell. Switch: `ars_nouveau.applyOvercharge`. Details and the table for every form: [[Overcharge]].
 
 ## Addons of Ars
 
@@ -105,6 +110,6 @@ So with many Ars addons, or if Ars is the main magic of your pack, let Ars lead.
 
 ## Other bridges and updates of Ars
 
-If another bridge connects Ars' mana itself (Ars Mana Bridge, Mana Unifier, Unified Mana with its Ars integration on, Ars 'n Spells with its mana unification on), the Ars adapter turns off and Ars keeps its own mana, except in the chain with Ars 'n Spells on `ars_primary`. See [Other mana bridges](Other-Mana-Bridges).
+If another bridge connects Ars' mana itself (Ars Mana Bridge, Mana Unifier, Unified Mana with its Ars integration on, Ars 'n Spells with its mana unification on), the Ars adapter turns off and Ars keeps its own mana, except in the chain with Ars 'n Spells on `ars_primary` and on `separate`. Note that Ars 'n Spells pays Ars spells itself in every mode of its mana unification, also on `separate`: then Ars spells skip Mana Cost, the debt rules and overcharge of the bridge. For all functions set `enable_mana_unification = false` in `ars_n_spells-server.toml`. See [Other mana bridges](Other-Mana-Bridges).
 
-At every start a self test checks that every hook found its place in Ars (5 mixins on the server, 9 on the client). If an update of Ars changes these places, only the Ars adapter turns off, with one warning in the log, and Ars works as without the bridge. `/runelessrpg_bridge status` then shows "off (self test failed: …)".
+At every start a self test checks that every hook found its place in Ars (6 mixins on the server, 10 on the client). If an update of Ars changes these places, only the Ars adapter turns off, with one warning in the log, and Ars works as without the bridge. `/runelessrpg_bridge status` then shows "off (self test failed: …)".

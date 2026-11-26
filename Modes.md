@@ -1,14 +1,14 @@
 # Modes
 
-`manaSystem` in `config/runelessrpg_bridge-server.toml` decides which mod leads the shared pool. The leading mod keeps its base mana, regeneration, rules for respawn and death and its gear; the others follow (see [How it works](How-It-Works)).
+`manaSystem` in `config/runelessrpg_bridge-server.toml` decides which mod leads the shared pool. The leading mod keeps its base mana, regeneration, rules for respawn and death and its gear; the others follow (see [How it works](How-It-Works)). Since 0.2.0 it can also be chosen in game: with a question at the first start, a command or a button in the config screen (see [Choosing the mana system](#choosing-the-mana-system)).
 
 | | RunelessRPG leads (default) | Iron's leads | Ars leads |
 |---|---|---|---|
 | `manaSystem` | `"runelessrpg"` | `"irons_spellbooks"` | `"ars_nouveau"` |
 | Base max mana | RunelessRPG `baseMaxMana`: 20 | Iron's `max_mana` base value: 100 | Ars `baseMax`: 100, plus 15 per learned glyph and 50 per spell book tier |
 | Regeneration | RunelessRPG: 0.5 per second plus `runelessrpg:mana_regen` bonuses; Iron's `mana_regen` counts as a percent bonus, Ars' regeneration bonuses and progress as flat bonuses | Iron's: 2 % of the max mana per second (`mana_regen` × `manaRegenMultiplier`); RunelessRPG's flat bonuses are paid in besides it, percent bonuses multiply it | Ars: 5 per second plus 0.33 per glyph, 1 per spell book tier and gear; RunelessRPG's and Iron's bonuses become modifiers on Ars' regeneration |
-| After a respawn | full (RunelessRPG) | Iron's `manaSpawnPercent` (default `0.0` = empty) | Ars' rule: the mana of the moment of death stays (debt is cleared) |
-| After a relog | unchanged | unchanged | Ars' rule: mana above the max without gear is cut |
+| After a respawn | full (RunelessRPG) | Iron's `manaSpawnPercent` (default `0.0` = empty) | Ars' rule: the mana of the moment of death stays (debt is cleared); mana above the max without gear can be cut |
+| After a relog | unchanged | unchanged | Ars' rule: mana above the max without gear can be cut |
 | Own regeneration of the followers | off for players (`disableOwnRegen`) | off for RunelessRPG's and Ars' | off for Iron's |
 | Gear of the other mods | Iron's and Ars bonuses and Ars progress count (converted) | RunelessRPG's and Ars bonuses and Ars progress count (converted) | RunelessRPG's and Iron's bonuses count (converted); Ars' own progress and gear work natively |
 | Familiars of Ars | reserve 15 % of the shared max | reserve 15 % of the shared max | Ars' own reserve (rounded down) |
@@ -38,6 +38,40 @@ I checked in the code what applies to addons. Addons are not tested one by one.
 | It listens to `ChangeManaEvent`, `SpellPreCastEvent`, `SpellOnCastEvent` | Fired as before; `SpellOnCastEvent` reports the cost before the bridge sets it to 0 (the bridge listens last and pays through RunelessRPG) | Same |
 
 The same table for Ars addons is on the page [Ars Nouveau](Ars-Nouveau#addons-of-ars). If something does not work with an addon, please report it with the output of `/runelessrpg_bridge status`.
+
+## Choosing the mana system
+
+**(since 0.2.0)** There are four ways to set `manaSystem`. All of them change the same value in the same file, and the change works at once, without a restart and without losing mana or debt (see [Switching modes](#switching-modes)).
+
+| Way | Who | How |
+|---|---|---|
+| The question at the first start | the owner of a singleplayer world (also the LAN host), or an operator on a server | a window at login; a client without the bridge gets a chat line with clickable values |
+| `/runelessrpg_bridge manaSystem <id>` | operators (permission level 2), the server console and the owner of a singleplayer or LAN world | in chat or in the console, see [Commands and bug reports](Commands-and-Bug-Reports#runelessrpg_bridge-manasystem) |
+| The config screen | singleplayer, while the world is not open to LAN | mod list → RunelessRPG Mana Bridge → Config → Server settings → General: a button that switches through the values |
+| The file | whoever has access to the game or server folder | `config/runelessrpg_bridge-server.toml`, section `[general]` |
+
+### The question at the first start
+
+![The question at the first start](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG-Mana-Bridge/main/docs/images/0.2.0/14-mana-system-question.png)
+
+- It comes at login while `askForManaSystem = true` (default), only to a player who may change the value, and only while Iron's or Ars is connected (so there are at least two values to choose from).
+- Every possible pool has a button and a line with what it brings, read from the real configs: the base max mana and the own regeneration (with the defaults RunelessRPG 20 and 0.5 per second, Iron's 100 and 2 % of the max per second, Ars 100 and 5 per second). The current value is marked "(current)".
+- Every answer, also keeping the current value, sets `manaSystem` and turns `askForManaSystem` off. "Decide later" and Esc change nothing; the question comes again at the next login.
+- If several operators are asked at once, the first answer counts; the other windows close with "<name> chose the mana system: …".
+- A client without the bridge gets three chat lines instead; a click on a value runs the command. To answer later, just do nothing.
+- The server config lies in the `config` folder of the game or the server and counts for every world, so the question comes once per installation or server, not once per world. The exception is a world with its own `serverconfig/runelessrpg_bridge-server.toml`: NeoForge uses that file for this world, also for the question.
+
+![The question as a chat line for a client without the bridge](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG-Mana-Bridge/main/docs/images/0.2.0/16-chat-question-without-bridge.png)
+
+**Pack makers:** ship `config/runelessrpg_bridge-server.toml` with `askForManaSystem = false` and the `manaSystem` of your choice; then nobody is asked.
+
+### The config screen
+
+![The manaSystem button with its tooltip](https://raw.githubusercontent.com/Drehverschluss/RunelessRPG-Mana-Bridge/main/docs/images/0.2.0/15-config-mana-system.png)
+
+- The button offers RunelessRPG and every installed mod whose adapter is connected and can lead. The tooltip of each value shows its base max mana and regeneration and "Leads right now" for the current leader.
+- A value in the file that does not work right now (the mod is missing, its adapter is off, a chain with Ars 'n Spells) stays in the file and shows as "… (not available)" with the reason; RunelessRPG leads until it works. Clicking through the values comes back to it.
+- NeoForge lets the config screen edit the server config only in a singleplayer world that is not open to LAN. In the main menu the server settings are not loaded yet, and on a server or with LAN open they are greyed out; use the command there.
 
 ## Template: RunelessRPG leads (default)
 
@@ -82,7 +116,7 @@ Nothing else is needed. Ars regenerates as usual (5 per second plus 0.33 per gly
 While Ars leads, Ars' own rules apply to the pool:
 
 - **Death**: Ars keeps the mana a player had at the moment of death; RunelessRPG clears the debt on death.
-- **Relog and respawn**: Ars computes the max before the gear counts again and cuts the mana to the max without gear (with Mana Boost III a full 175 becomes 100). This is Ars' own behavior, also without the bridge.
+- **Relog and respawn**: Ars computes the max before the gear counts again. If Ars' first regeneration step comes before that (it depends on the tick in which you log in or respawn), Ars cuts the mana to the max without gear (with Mana Boost III a full 175 can become 100). This is Ars' own behavior, also without the bridge.
 
 ## While Iron's or Ars leads
 
@@ -119,6 +153,6 @@ Whether Iron's and Ars spells may go into debt at all is `foreignSpellsUseDebt` 
 
 ## Switching modes
 
-- **At runtime** (change the config while the server runs): every online player keeps their mana and debt, in every direction (RunelessRPG, Iron's and Ars). RunelessRPG moves the current value into the new pool (at most its max; a minus goes onto the debt account). Clients get the new leader at once. Ars' whole-number max can round a full pool down by up to 0.2 RunelessRPG mana (79.86 → 79.8).
+- **At runtime** (with the command, the question, the config screen or a changed file while the server runs): every online player keeps their mana and debt, in every direction (RunelessRPG, Iron's and Ars). RunelessRPG moves the current value into the new pool (at most its max; a minus goes onto the debt account). Clients get the new leader at once. Ars' whole-number max can round a full pool down by up to 0.2 RunelessRPG mana (79.86 → 79.8).
 - **While the server is stopped**: only online players are moved. After a restart with a different `manaSystem`, every player starts with the value the new pool last had (for Iron's and Ars their last saved mana). Debt in RunelessRPG's own pool stays there until RunelessRPG leads again. If you change the mode on a running world, do it while the server runs.
 - If the chosen mod cannot lead (adapter off, self test failed, another bridge active, or a chain with Ars 'n Spells in which its adapter is off), RunelessRPG leads with one warning in the log, and `/runelessrpg_bridge status` shows the reason.

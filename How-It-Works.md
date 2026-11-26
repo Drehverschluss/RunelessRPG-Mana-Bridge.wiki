@@ -2,7 +2,7 @@
 
 ## The leading pool
 
-Every player has exactly **one** mana pool. One mod holds the number, the **leading** mod; it is chosen with `manaSystem` in the server config (see [[Modes]]):
+Every player has exactly **one** mana pool. One mod holds the number, the **leading** mod; it is chosen with `manaSystem` in the server config, since 0.2.0 also with a question at the first start, a command or the config screen (see [[Modes]]):
 
 - `"runelessrpg"` (default): RunelessRPG's own mana is the pool.
 - `"irons_spellbooks"`: Iron's own mana (`MagicData`) is the pool. RunelessRPG reads and writes it through its API for other mana systems.
@@ -17,7 +17,7 @@ The other mods **follow**. A small set of mixins redirects their mana:
 - Reading their mana gives the shared pool in their own units, writing sends the difference to the pool (Iron's `ChangeManaEvent` still fires, so Iron's addons that listen to it keep working; Ars addons that add or remove mana through Ars' mana capability go through the switch too).
 - Their own regeneration is off for players, and so is Iron's respawn rule (switchable, see [[Configuration]]).
 - Their max mana, where it limits or scales the mana (bars, potions, Ars' spell book and Caster Tome), is the shared max in their units.
-- Their spells pay through RunelessRPG, with RunelessRPG's Mana Cost and debt rules. This also applies while Iron's or Ars leads.
+- Their spells pay through RunelessRPG, with RunelessRPG's Mana Cost and debt rules and, since 0.2.0, its [[Overcharge]]. This also applies while Iron's or Ars leads.
 
 Only real players are affected. Iron's mobs and bosses, Ars turrets, runes and familiars as casters, fake players and other entities keep their own mana.
 
